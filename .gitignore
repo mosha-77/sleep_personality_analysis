@@ -1,0 +1,9 @@
+# Participant-level data must never be committed
+data/
+outputs/
+logs/
+*.csv
+.venv/
+__pycache__/
+*.pyc
+Zone.Identifier

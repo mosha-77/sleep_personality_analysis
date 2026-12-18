@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  smoke-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Byte-compile all scripts
+        run: python -m compileall -q HCP_PSQI_NEO_rCCA_v4 ENKI_PSQI_NEO_rCCA_v4 scripts tests
+
+      - name: Create synthetic input data
+        run: python tests/make_synthetic_data.py
+
+      - name: Build eNKI cohort tables
+        run: python scripts/prepare_enki_cohorts.py
+
+      - name: HCP stage 1 (tiny settings)
+        run: python HCP_PSQI_NEO_rCCA_v4/reference_v3/01_run_paper_method_rcca.py --outer 2 --inner 2 --grid-points 3 --tag ci --fresh
+
+      - name: eNKI young stage 1 (tiny settings)
+        run: python ENKI_PSQI_NEO_rCCA_v4/young_18_37/reference_core/scripts/01_run_enki_paper_method_rcca.py --outer 2 --inner 2 --grid-points 3 --tag ci --fresh
+
+      - name: eNKI middle stage 1 (tiny settings)
+        run: python ENKI_PSQI_NEO_rCCA_v4/middle_38_65/reference_core/scripts/01_run_enki_paper_method_rcca.py --outer 2 --inner 2 --grid-points 3 --tag ci --fresh
